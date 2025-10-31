@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aplicación Ambiental - Sitio</title>
+  <meta name="description" content="Sitio que integra la Aplicación Ambiental y una sección de información de sostenibilidad." />
+  <style>
+    :root {
+      --bg: #0b1320;
+      --panel: #121b2f;
+      --text: #e7ecf3;
+      --muted: #9fb0c7;
+      --accent: #32d296;
+      --accent-2: #3aa0ff;
+      --border: #23324f;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: linear-gradient(180deg, #091223 0%, #0f1b34 100%);
+      color: var(--text);
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(9, 18, 35, 0.6);
+      backdrop-filter: blur(6px);
+      position: sticky; top: 0; z-index: 10;
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 16px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand h1 { font-size: 18px; margin: 0; font-weight: 600; letter-spacing: 0.3px; }
+    .brand small { color: var(--muted); }
+
+    nav {
+      display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap;
+    }
+    .tab-btn {
+      appearance: none; border: 1px solid var(--border); background: #0f1b2c; color: var(--text);
+      padding: 10px 14px; border-radius: 10px; cursor: pointer; font-weight: 600;
+      transition: all 160ms ease;
+    }
+    .tab-btn:hover { border-color: var(--accent-2); box-shadow: 0 0 0 3px rgba(58, 160, 255, 0.15) inset; }
+    .tab-btn[aria-selected="true"] { background: linear-gradient(180deg, #123158, #0e2340); border-color: var(--accent-2); }
+
+    main { padding: 16px; }
+
+    .tab-panel { display: none; }
+    .tab-panel[aria-hidden="false"] { display: block; }
+
+    .card {
+      background: linear-gradient(180deg, #101a31, #0d172b);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    .app-frame {
+      width: 100%;
+      height: 80vh; /* Ajusta la altura de la app incrustada */
+      min-height: 480px;
+      border: 0;
+      border-radius: 12px;
+      background: #091223;
+    }
+
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 12px 0 0; }
+    .kpi {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: #0c172b;
+    }
+    .kpi h4 { margin: 0 0 6px; font-size: 14px; color: var(--muted); font-weight: 600; }
+    .kpi .val { font-size: 22px; font-weight: 700; color: var(--accent); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .pill { display: inline-block; padding: 6px 10px; border-radius: 999px; background: #102647; border: 1px solid var(--border); color: var(--muted); font-size: 12px; }
+    h2 { margin: 0 0 12px; font-size: 20px; }
+    h3 { margin: 12px 0 8px; font-size: 16px; color: #cfe3ff; }
+    p { color: #c9d7ea; line-height: 1.55; }
+    ul { color: #c9d7ea; }
+    a { color: #7ec2ff; }
+
+    footer { color: var(--muted); border-top: 1px solid var(--border); margin-top: 24px; }
+    footer .wrap { padding-top: 12px; padding-bottom: 24px; font-size: 12px; }
+
+    /* Pequeñas mejoras responsivas */
+    @media (max-width: 768px) {
+      .wrap { padding: 12px; }
+      .brand h1 { font-size: 16px; }
+      nav { overflow-x: auto; white-space: nowrap; padding-bottom: 4px; }
+      .tab-btn { flex: 0 0 auto; }
+      .app-frame { height: 70vh; min-height: 360px; }
+    }
+    @media (max-width: 480px) {
+      .wrap { padding: 10px; }
+      .app-frame { height: 65vh; min-height: 320px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+    }
+
+    /* Pill de visitas */
+    .stat-pill {
+      margin-top: 10px;
+      display: inline-flex; align-items: center; gap: 8px;
+      border: 1px solid var(--border); border-radius: 999px; padding: 6px 10px;
+      background: #0f1b2c; color: var(--muted); font-size: 12px; font-weight: 600;
+    }
+    .stat-pill strong { color: var(--text); font-size: 13px; }
+
+    /* Botón de descarga APK */
+    .cta-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+    .cta-btn {
+      appearance: none; border: 1px solid var(--border); background: linear-gradient(180deg, #14365f, #0e2544);
+      color: var(--text); padding: 10px 14px; border-radius: 10px; font-weight: 700; text-decoration: none; display: inline-flex; gap: 8px; align-items: center;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+    .cta-btn:hover { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(50,210,150,0.15) inset; }
+    .cta-btn svg { flex: 0 0 auto; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="brand" role="banner">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 2l3 6 6 .9-4.5 4.3 1 6L12 16l-5.5 3.2 1-6L3 8.9 9 8l3-6z" fill="url(#g)"/>
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="24" y2="24">
+              <stop offset="0%" stop-color="#3aa0ff"/>
+              <stop offset="100%" stop-color="#32d296"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div>
+          <h1>Aplicación Ambiental</h1>
+          <small>Integrada en una página HTML</small>
+        </div>
+      </div>
+
+      <nav role="tablist" aria-label="Secciones">
+        <button class="tab-btn" role="tab" id="tab-app" aria-controls="panel-app" aria-selected="true">Aplicación</button>
+        <button class="tab-btn" role="tab" id="tab-info" aria-controls="panel-info" aria-selected="false">Información ambiental</button>
+      </nav>
+
+      <div class="stat-pill" aria-live="polite" title="Conteo de visitas en este navegador">
+        <span>Visitas</span>
+        <strong id="visit-count">0</strong>
+      </div>
+
+      <div class="cta-row">
+        <a id="apk-cta" class="cta-btn" href="./downloads/app-release.apk" download="app-release.apk" rel="noopener" hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14" stroke="#32d296" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Descargar APK (Android)
+        </a>
+        <small id="apk-note" class="pill" hidden>Disponible en Android</small>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="panel-app" class="tab-panel" role="tabpanel" aria-labelledby="tab-app" aria-hidden="false">
+      <div class="card">
+        <h2>App incrustada</h2>
+        <p class="pill">Ruta esperada: <code>/app/index.html</code>. Copia aquí el build web de Flutter.</p>
+        <iframe
+          class="app-frame"
+          src="./app/index.html"
+          title="Aplicación Ambiental"
+          allow="fullscreen; clipboard-read; clipboard-write; geolocation; camera; microphone"
+          loading="lazy">
+        </iframe>
+      </div>
+    </section>
+
+    <section id="panel-info" class="tab-panel" role="tabpanel" aria-labelledby="tab-info" aria-hidden="true">
+      <div class="card">
+        <h2>Sostenibilidad y cuidado medioambiental</h2>
+        <p>
+          Esta sección resume el compromiso de la empresa con la gestión ambiental y la reducción de su huella de carbono. Aquí puedes incluir políticas, metas, indicadores y acciones concretas que acompañan a la Aplicación Ambiental.
+        </p>
+
+        <div class="kpis">
+          <div class="kpi">
+            <h4>Emisiones (CO₂e)</h4>
+            <div class="val">-18% YoY</div>
+          </div>
+          <div class="kpi">
+            <h4>Energía renovable</h4>
+            <div class="val">62%</div>
+          </div>
+          <div class="kpi">
+            <h4>Residuos reciclados</h4>
+            <div class="val">78%</div>
+          </div>
+        </div>
+
+        <div class="grid" style="margin-top: 12px;">
+          <section>
+            <h3>Política ambiental</h3>
+            <p>
+              Adoptamos el principio de mejora continua, cumplimiento normativo y transparencia. Priorizamos eficiencia energética, economía circular y reducción de emisiones de Alcances 1, 2 y 3.
+            </p>
+          </section>
+          <section>
+            <h3>Metas 2025–2027</h3>
+            <ul>
+              <li>Reducir 30% de CO₂e en operaciones propias (A1 + A2).</li>
+              <li>100% electricidad renovable para 2027.</li>
+              <li>Plan de movilidad sostenible para colaboradores.</li>
+            </ul>
+          </section>
+          <section>
+            <h3>Acciones clave</h3>
+            <ul>
+              <li>Eficiencia energética en edificios y data centers.</li>
+              <li>Gestión de residuos con reciclaje y reducción de plásticos.</li>
+              <li>Compras responsables y evaluación de proveedores.</li>
+            </ul>
+          </section>
+        </div>
+
+        <section style="margin-top: 12px;">
+          <h3>Cómo usar esta sección con la app</h3>
+          <p>
+            La pestaña “Aplicación” carga el build web de Flutter dentro de un iframe. Mantén actualizado el contenido copiando el build más reciente a la carpeta <code>app/</code>.
+          </p>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      © <span id="y"></span> Empresa. Sostenibilidad y tecnología para un futuro bajo en carbono.
+    </div>
+  </footer>
+
+  <script>
+    // Tabs accesibles
+    const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+    const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+
+    function activate(id) {
+      tabs.forEach(t => t.setAttribute('aria-selected', String(t.id === id)));
+      panels.forEach(p => p.setAttribute('aria-hidden', String(p.id !== 'panel-' + id.split('tab-')[1])));
+    }
+
+    tabs.forEach(t => t.addEventListener('click', () => activate(t.id)));
+
+    // Año en footer
+    document.getElementById('y').textContent = new Date().getFullYear();
+
+    // Contador de visitas (por navegador) con localStorage
+    (function visitCounter(){
+      try {
+        const key = 'site_visit_count';
+        const el = document.getElementById('visit-count');
+        if (!el) return;
+        const current = parseInt(localStorage.getItem(key) || '0', 10) || 0;
+        const next = current + 1;
+        localStorage.setItem(key, String(next));
+        el.textContent = String(next);
+      } catch (e) {
+        // Si localStorage está bloqueado, dejamos el valor por defecto
+      }
+    })();
+
+    // URL opcional para alojar el APK fuera de Hosting (p.ej., Firebase Storage)
+    // Si defines window.APK_URL con un enlace público, se usará en producción.
+    // Ejemplo: window.APK_URL = 'https://firebasestorage.googleapis.com/v0/b/..../o/downloads%2Fapp-release.apk?alt=media&token=...';
+    window.APK_URL = window.APK_URL || '';
+
+    // Mostrar CTA de APK solo si es Android y fijar href según entorno
+    (function showApkCta(){
+      try {
+        const ua = navigator.userAgent || navigator.vendor || '';
+        const isAndroid = /Android/i.test(ua);
+        const cta = document.getElementById('apk-cta');
+        const note = document.getElementById('apk-note');
+        if (cta) {
+          // Si hay APK_URL, usarla. Si no, mantener ruta local /downloads para desarrollo local.
+          const href = (window.APK_URL && typeof window.APK_URL === 'string' && window.APK_URL.startsWith('http'))
+            ? window.APK_URL
+            : './downloads/app-release.apk';
+          cta.setAttribute('href', href);
+          // El atributo download puede no aplicarse en cross-origin; lo mantenemos por compatibilidad local.
+        }
+        if (cta && isAndroid) { cta.hidden = false; }
+        else if (note) { note.hidden = false; }
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>

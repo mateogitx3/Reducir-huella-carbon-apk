@@ -1,0 +1,29 @@
+name: aplicacion_ambiental
+description: >-
+  Plataforma interactiva para medir, analizar y optimizar la huella de carbono
+  generada por el desarrollo y operación de software en organizaciones
+  tecnológicas.
+publish_to: "none"
+version: 0.1.0
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+  flutter: '>=3.22.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.6
+  collection: ^1.18.0
+  intl: ^0.19.0
+  meta: ^1.11.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/

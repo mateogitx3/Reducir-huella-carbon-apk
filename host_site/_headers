@@ -1,0 +1,11 @@
+# Headers for static hosts that support this format (Netlify, Cloudflare Pages)
+
+/downloads/app-release.apk
+  Content-Type: application/vnd.android.package-archive
+  Content-Disposition: attachment; filename="app-release.apk"
+  Cache-Control: public, max-age=600
+
+# If you use CanvasKit, ensure wasm gets the correct type
+/app/canvaskit/*.wasm
+  Content-Type: application/wasm
+  Cache-Control: public, max-age=31536000, immutable
